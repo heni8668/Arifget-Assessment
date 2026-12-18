@@ -2,13 +2,19 @@ import type { Knex } from 'knex';
 import { createAuthController } from './controllers/auth.controller';
 import { createCategoryController } from './controllers/category.controller';
 import { createFreelancerController } from './controllers/freelancer.controller';
+import { createMeController } from './controllers/me.controller';
+import { createReviewController } from './controllers/review.controller';
 import { createCategoryRepository } from './repositories/category.repository';
 import { createFreelancerRepository } from './repositories/freelancer.repository';
 import { createRefreshTokenRepository } from './repositories/refreshToken.repository';
+import { createReviewRepository } from './repositories/review.repository';
+import { createSavedRepository } from './repositories/saved.repository';
 import { createUserRepository } from './repositories/user.repository';
 import { createAuthService } from './services/auth.service';
 import { createCategoryService } from './services/category.service';
 import { createFreelancerService } from './services/freelancer.service';
+import { createReviewService } from './services/review.service';
+import { createSavedService } from './services/saved.service';
 
 export function buildRepositories(db: Knex) {
   return {
@@ -16,6 +22,8 @@ export function buildRepositories(db: Knex) {
     freelancers: createFreelancerRepository(db),
     users: createUserRepository(db),
     refreshTokens: createRefreshTokenRepository(db),
+    reviews: createReviewRepository(db),
+    saved: createSavedRepository(db),
   };
 }
 
@@ -56,12 +64,16 @@ export function buildContainer(db: Knex) {
   const categoryService = createCategoryService({ categoryRepo: repos.categories });
   const freelancerService = createFreelancerService({ freelancerRepo: repos.freelancers });
   const authService = createAuthService({ repos, transaction });
+  const savedService = createSavedService({ repos });
+  const reviewService = createReviewService({ repos });
 
   return {
     controllers: {
       auth: createAuthController(authService),
       category: createCategoryController(categoryService),
       freelancer: createFreelancerController(freelancerService),
+      me: createMeController({ savedService }),
+      review: createReviewController(reviewService),
     },
   };
 }

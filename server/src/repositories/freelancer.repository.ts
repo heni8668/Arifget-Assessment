@@ -11,6 +11,13 @@ export interface SearchParams {
   includeHidden?: boolean;
 }
 
+export interface FreelancerBasic {
+  id: string;
+  slug: string;
+  userId: string;
+  isHidden: boolean;
+}
+
 /** Profile plus the owner's user id, which the service needs for access checks and never returns. */
 export type FreelancerProfileRecord = FreelancerProfileDTO & { userId: string };
 
@@ -125,6 +132,24 @@ export function createFreelancerRepository(db: Knex) {
         })
         .returning(['id', 'slug']);
       return row;
+    },
+
+    /** Minimal record for access checks. */
+    async findBasicById(id: string): Promise<FreelancerBasic | undefined> {
+      return db('freelancers').where({ id }).first('id', 'slug', 'user_id as userId', 'is_hidden as isHidden');
+    },
+
+    async findBasicBySlug(slug: string): Promise<FreelancerBasic | undefined> {
+      return db('freelancers').where({ slug }).first('id', 'slug', 'user_id as userId', 'is_hidden as isHidden');
+    },
+
+    async findSavedByUser(userId: string): Promise<FreelancerSummaryDTO[]> {
+      const rows = await baseQuery()
+        .join('saved_freelancers as sf', 'sf.freelancer_id', 'f.id')
+        .where('sf.user_id', userId)
+        .where('f.is_hidden', false)
+        .orderBy('sf.created_at', 'desc');
+      return rows.map(toSummary);
     },
 
     async findSlugByUserId(userId: string): Promise<string | null> {

@@ -6,6 +6,7 @@ import { authRoutes } from './auth.routes';
 import { categoryRoutes } from './category.routes';
 import { freelancerRoutes } from './freelancer.routes';
 import { healthRoutes } from './health.routes';
+import { meRoutes } from './me.routes';
 
 export interface ApiRouteOptions {
   allowedOrigins: readonly string[];
@@ -19,6 +20,7 @@ export function apiRoutes(db: Knex, { allowedOrigins }: ApiRouteOptions): Router
   router.use(healthRoutes(db));
   router.use('/auth', authRoutes(controllers.auth, { limiters, allowedOrigins }));
   router.use('/categories', categoryRoutes(controllers.category));
-  router.use('/freelancers', freelancerRoutes(controllers.freelancer));
+  router.use('/freelancers', freelancerRoutes(controllers, { limiters }));
+  router.use('/me', meRoutes(controllers, { limiters }));
   return router;
 }

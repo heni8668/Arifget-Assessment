@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Knex } from 'knex';
 import { buildContainer } from '../container';
 import { createRateLimiters } from '../middleware/rateLimiters';
+import { adminRoutes } from './admin.routes';
 import { authRoutes } from './auth.routes';
 import { categoryRoutes } from './category.routes';
 import { freelancerRoutes } from './freelancer.routes';
@@ -22,5 +23,6 @@ export function apiRoutes(db: Knex, { allowedOrigins }: ApiRouteOptions): Router
   router.use('/categories', categoryRoutes(controllers.category));
   router.use('/freelancers', freelancerRoutes(controllers, { limiters }));
   router.use('/me', meRoutes(controllers, { limiters }));
+  router.use('/admin', adminRoutes(controllers.admin, { limiters }));
   return router;
 }

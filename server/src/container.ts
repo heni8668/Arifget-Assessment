@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { createAdminController } from './controllers/admin.controller';
 import { createAuthController } from './controllers/auth.controller';
 import { createCategoryController } from './controllers/category.controller';
 import { createFreelancerController } from './controllers/freelancer.controller';
@@ -13,6 +14,7 @@ import { createSavedRepository } from './repositories/saved.repository';
 import { createServiceRepository } from './repositories/service.repository';
 import { createSkillRepository } from './repositories/skill.repository';
 import { createUserRepository } from './repositories/user.repository';
+import { createAdminService } from './services/admin.service';
 import { createAuthService } from './services/auth.service';
 import { createCategoryService } from './services/category.service';
 import { createFreelancerService } from './services/freelancer.service';
@@ -73,9 +75,11 @@ export function buildContainer(db: Knex) {
   const savedService = createSavedService({ repos });
   const reviewService = createReviewService({ repos });
   const profileService = createProfileService({ repos, transaction });
+  const adminService = createAdminService({ repos, reviewService });
 
   return {
     controllers: {
+      admin: createAdminController(adminService),
       auth: createAuthController(authService),
       category: createCategoryController(categoryService),
       freelancer: createFreelancerController(freelancerService),

@@ -180,6 +180,28 @@ export function createFreelancerRepository(db: Knex) {
       });
     },
 
+    /** Admin listing: includes hidden freelancers and their isHidden flag. */
+    async searchAll(p: { tsQuery: string | null; limit: number; offset: number }): Promise<{
+      rows: (FreelancerSummaryDTO & { isHidden: boolean })[];
+      total: number;
+    }> {
+      const params: SearchParams = { ...p, sort: p.tsQuery ? 'relevance' : 'rating', includeHidden: true };
+      const countQuery = applyFilters(db('freelancers as f').join('categories as c', 'c.id', 'f.category_id'), params)
+        .count<{ n: string }[]>('f.id as n');
+      const rowsQuery = applySort(applyFilters(baseQuery().select('f.is_hidden as isHidden'), params), params)
+        .limit(p.limit)
+        .offset(p.offset);
+      const [rows, [countRow]] = await Promise.all([rowsQuery, countQuery]);
+      return {
+        rows: rows.map((r: Row) => ({ ...toSummary(r), isHidden: r.isHidden as boolean })),
+        total: Number(countRow?.n ?? 0),
+      };
+    },
+
+    async setHidden(id: string, isHidden: boolean): Promise<boolean> {
+      return (await db('freelancers').where({ id }).update({ is_hidden: isHidden })) > 0;
+    },
+
     async findSlugByUserId(userId: string): Promise<string | null> {
       const row = await db('freelancers').where({ user_id: userId }).first('slug');
       return row?.slug ?? null;

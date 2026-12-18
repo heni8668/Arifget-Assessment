@@ -11,6 +11,17 @@ export interface SearchParams {
   includeHidden?: boolean;
 }
 
+export interface ProfilePatch {
+  title?: string;
+  bio?: string;
+  hourlyRate?: number;
+  location?: string;
+  languages?: string[];
+  isAvailable?: boolean;
+  categoryId?: number;
+  avatarUrl?: string;
+}
+
 export interface FreelancerBasic {
   id: string;
   slug: string;
@@ -150,6 +161,23 @@ export function createFreelancerRepository(db: Knex) {
         .where('f.is_hidden', false)
         .orderBy('sf.created_at', 'desc');
       return rows.map(toSummary);
+    },
+
+    async findBasicByUserId(userId: string): Promise<FreelancerBasic | undefined> {
+      return db('freelancers').where({ user_id: userId }).first('id', 'slug', 'user_id as userId', 'is_hidden as isHidden');
+    },
+
+    async updateProfile(id: string, patch: ProfilePatch): Promise<void> {
+      await db('freelancers').where({ id }).update({
+        title: patch.title,
+        bio: patch.bio,
+        hourly_rate: patch.hourlyRate,
+        location: patch.location,
+        languages: patch.languages,
+        is_available: patch.isAvailable,
+        category_id: patch.categoryId,
+        avatar_url: patch.avatarUrl,
+      });
     },
 
     async findSlugByUserId(userId: string): Promise<string | null> {

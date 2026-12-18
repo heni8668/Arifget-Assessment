@@ -2,7 +2,7 @@
 
 A freelancer marketplace demo inspired by Arifget. Clients can browse service categories, search for Ethiopian freelancers, view their profiles and save or review them. Freelancers can manage their own profile, and admins can moderate the catalogue.
 
-**Live preview:** _link added after deployment_
+**Live preview:** https://arifget-assessment.vercel.app · API health: https://arifget-api.onrender.com/api/v1/health
 
 | Demo account | Email | Password |
 | --- | --- | --- |

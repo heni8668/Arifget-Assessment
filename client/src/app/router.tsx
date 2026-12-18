@@ -5,6 +5,7 @@ import { PageSpinner } from '../components/ui/Spinner';
 
 // Every page is code-split: guests never download dashboard or admin code.
 const HomePage = lazy(() => import('../pages/HomePage'));
+const FreelancersPage = lazy(() => import('../pages/FreelancersPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const page = (element: ReactNode) => <Suspense fallback={<PageSpinner />}>{element}</Suspense>;
@@ -14,6 +15,7 @@ export const routes: RouteObject[] = [
     element: <MainLayout />,
     children: [
       { index: true, element: page(<HomePage />) },
+      { path: 'freelancers', element: page(<FreelancersPage />) },
       { path: '*', element: page(<NotFoundPage />) },
     ],
   },

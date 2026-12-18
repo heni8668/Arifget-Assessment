@@ -14,3 +14,15 @@ export async function verifyPassword(hash: string, plain: string): Promise<boole
     return false;
   }
 }
+
+let dummyHash: Promise<string> | undefined;
+
+/**
+ * Burns the same time as a real verification. Used when a login email does not exist,
+ * so response timing does not reveal which accounts are registered.
+ */
+export async function verifyAgainstDummy(plain: string): Promise<false> {
+  dummyHash ??= hashPassword(`dummy-${Math.random()}`);
+  await verifyPassword(await dummyHash, plain);
+  return false;
+}

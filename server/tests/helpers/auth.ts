@@ -1,7 +1,9 @@
 import type { Express } from 'express';
 import request, { type Response } from 'supertest';
+import { DEMO_PASSWORD } from '../../src/db/seeds/data/clients';
 
-export const DEMO_PASSWORD = 'Demo@12345';
+export { DEMO_PASSWORD };
+
 export const DEMO = {
   admin: 'admin@demo.example.com',
   client: 'client@demo.example.com',

@@ -24,7 +24,6 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL_TEST: postgres://arifget:arifget@localhost:5432/arifget_test
-      JWT_SECRET: ci-secret-that-is-long-enough-for-validation-123
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

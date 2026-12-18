@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PasswordInput } from './PasswordInput';
+import { DEMO_PASSWORD } from '../../utils/constants';
 
 describe('PasswordInput', () => {
   it('hides the password until the eye button is pressed, then hides it again', async () => {
-    render(<PasswordInput aria-label="Password" defaultValue="Demo@12345" />);
+    render(<PasswordInput aria-label="Password" defaultValue={DEMO_PASSWORD} />);
     const input = screen.getByLabelText('Password');
     expect(input).toHaveAttribute('type', 'password');
 

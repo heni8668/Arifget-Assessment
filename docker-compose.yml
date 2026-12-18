@@ -23,7 +23,9 @@ services:
       NODE_ENV: production
       PORT: 4000
       DATABASE_URL: postgres://arifget:arifget@postgres:5432/arifget
-      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-me-0123456789abcdef}
+      # No secret in the repo: set JWT_SECRET to keep sessions across restarts, else one is generated.
+      JWT_SECRET: ${JWT_SECRET:-}
+      ALLOW_EPHEMERAL_JWT_SECRET: "true"
       CORS_ORIGINS: http://localhost:${CLIENT_PORT:-8080}
       COOKIE_SECURE: "false" # plain http on localhost
       LOG_LEVEL: info

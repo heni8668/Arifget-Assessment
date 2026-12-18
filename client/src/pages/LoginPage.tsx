@@ -10,10 +10,10 @@ import { Field } from '../components/ui/Field';
 import { Input } from '../components/ui/Input';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { describedBy } from '../utils/a11y';
+import { DEMO_PASSWORD } from '../utils/constants';
 import { applyServerErrors } from '../utils/formErrors';
 import { loginSchema, type LoginForm } from '../validators/auth.schemas';
 
-const DEMO_PASSWORD = 'Demo@12345';
 const demoAccounts = [
   { role: 'client', email: 'client@demo.example.com', can: 'save freelancers and write reviews', icon: Briefcase },
   { role: 'freelancer', email: 'freelancer@demo.example.com', can: 'edit a profile, skills and services', icon: UserRound },

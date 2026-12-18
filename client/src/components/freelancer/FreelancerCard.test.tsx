@@ -10,6 +10,7 @@ describe('FreelancerCard', () => {
     expect(within(card).getByRole('heading', { name: 'Abebe Kebede' })).toBeInTheDocument();
     expect(within(card).getByText('Full-Stack Developer')).toBeInTheDocument();
     expect(within(card).getByText('ETB 1,200')).toBeInTheDocument();
+    expect(within(card).getByText('Hourly rate · Ethiopian Birr')).toBeInTheDocument();
     expect(within(card).getByRole('link', { name: /abebe kebede/i })).toHaveAttribute('href', '/freelancers/abebe-kebede');
   });
 

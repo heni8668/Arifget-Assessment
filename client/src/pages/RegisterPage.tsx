@@ -7,6 +7,7 @@ import { AuthCard } from '../components/auth/AuthCard';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { Input, Select } from '../components/ui/Input';
+import { PasswordInput } from '../components/ui/PasswordInput';
 import { useCategories } from '../hooks/useCategories';
 import { describedBy } from '../utils/a11y';
 import { cn } from '../utils/cn';
@@ -99,9 +100,8 @@ export default function RegisterPage() {
           <Input id="email" type="email" autoComplete="email" invalid={Boolean(errors.email)} aria-describedby={describedBy('email', errors.email?.message)} {...register('email')} />
         </Field>
         <Field id="password" label="Password" error={errors.password?.message} hint="At least 8 characters, with a letter and a number.">
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             invalid={Boolean(errors.password)}
             aria-describedby={describedBy('password', errors.password?.message, 'hint')}

@@ -66,12 +66,15 @@ export function FreelancerCard({ freelancer, action }: { freelancer: FreelancerS
       </ul>
 
       <div className="mt-auto pt-5">
-        <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+        <div className="flex items-end justify-between gap-3 border-t border-slate-100 pt-4">
           <Rating value={freelancer.rating} count={freelancer.reviewCount} compact />
-          <p className="text-sm text-slate-500">
-            <span className="text-base font-semibold text-slate-900">{formatCurrency(freelancer.hourlyRate)}</span>
-            <span>/hr</span>
-          </p>
+          <div className="text-right">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Hourly rate · Ethiopian Birr</p>
+            <p className="text-sm text-slate-500">
+              <span className="text-base font-semibold text-slate-900">{formatCurrency(freelancer.hourlyRate)}</span>
+              <span>/hr</span>
+            </p>
+          </div>
         </div>
       </div>
     </article>

@@ -8,6 +8,7 @@ import { AuthCard } from '../components/auth/AuthCard';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { Input } from '../components/ui/Input';
+import { PasswordInput } from '../components/ui/PasswordInput';
 import { describedBy } from '../utils/a11y';
 import { applyServerErrors } from '../utils/formErrors';
 import { loginSchema, type LoginForm } from '../validators/auth.schemas';
@@ -74,9 +75,8 @@ export default function LoginPage() {
           />
         </Field>
         <Field id="password" label="Password" error={errors.password?.message}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             invalid={Boolean(errors.password)}
             aria-describedby={describedBy('password', errors.password?.message)}

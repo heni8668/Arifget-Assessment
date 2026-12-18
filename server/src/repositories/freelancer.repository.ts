@@ -1,0 +1,154 @@
+import type { Knex } from 'knex';
+import type { FreelancerSort } from '../validators/freelancer.validators';
+import type { FreelancerProfileDTO, FreelancerSummaryDTO, ReviewDTO, ServiceDTO } from '../types/dto';
+
+export interface SearchParams {
+  tsQuery: string | null;
+  categorySlug?: string;
+  sort: FreelancerSort;
+  limit: number;
+  offset: number;
+  includeHidden?: boolean;
+}
+
+/** Profile plus the owner's user id, which the service needs for access checks and never returns. */
+export type FreelancerProfileRecord = FreelancerProfileDTO & { userId: string };
+
+type Row = Record<string, unknown>;
+
+const toNumberOrNull = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
+
+function toSummary(row: Row): FreelancerSummaryDTO {
+  return {
+    id: row.id as string,
+    slug: row.slug as string,
+    fullName: row.fullName as string,
+    title: row.title as string,
+    avatarUrl: row.avatarUrl as string,
+    location: row.location as string,
+    hourlyRate: Number(row.hourlyRate),
+    isAvailable: row.isAvailable as boolean,
+    category: row.category as FreelancerSummaryDTO['category'],
+    skills: row.skills as string[],
+    rating: toNumberOrNull(row.rating),
+    reviewCount: Number(row.reviewCount),
+  };
+}
+
+export function createFreelancerRepository(db: Knex) {
+  /** Shared FROM/JOIN/columns for every freelancer read. Ratings and skills come from subqueries: no N+1. */
+  function baseQuery(): Knex.QueryBuilder {
+    return db('freelancers as f')
+      .join('users as u', 'u.id', 'f.user_id')
+      .join('categories as c', 'c.id', 'f.category_id')
+      .joinRaw(
+        `left join lateral (
+           select round(avg(r.rating)::numeric, 1) as rating, count(*)::int as review_count
+           from reviews r where r.freelancer_id = f.id
+         ) rs on true`,
+      )
+      .select(
+        'f.id',
+        'f.slug',
+        'u.full_name as fullName',
+        'f.title',
+        'f.avatar_url as avatarUrl',
+        'f.location',
+        'f.hourly_rate as hourlyRate',
+        'f.is_available as isAvailable',
+        db.raw(`json_build_object('id', c.id, 'name', c.name, 'slug', c.slug) as category`),
+        db.raw(
+          `coalesce((select array_agg(s.name::text order by s.name)
+                     from freelancer_skills fs join skills s on s.id = fs.skill_id
+                     where fs.freelancer_id = f.id), '{}') as skills`,
+        ),
+        'rs.rating',
+        'rs.review_count as reviewCount',
+      );
+  }
+
+  function applyFilters(qb: Knex.QueryBuilder, p: SearchParams): Knex.QueryBuilder {
+    if (!p.includeHidden) qb.where('f.is_hidden', false);
+    if (p.tsQuery) qb.whereRaw(`f.search_vector @@ to_tsquery('simple', ?)`, [p.tsQuery]);
+    if (p.categorySlug) qb.where('c.slug', p.categorySlug);
+    return qb;
+  }
+
+  function applySort(qb: Knex.QueryBuilder, p: SearchParams): Knex.QueryBuilder {
+    switch (p.sort) {
+      case 'relevance':
+        if (p.tsQuery) {
+          qb.orderByRaw(`ts_rank(f.search_vector, to_tsquery('simple', ?)) desc`, [p.tsQuery]);
+        }
+        qb.orderByRaw('rs.rating desc nulls last');
+        break;
+      case 'rating':
+        qb.orderByRaw('rs.rating desc nulls last').orderBy('rs.review_count', 'desc');
+        break;
+      case 'rate_asc':
+        qb.orderBy('f.hourly_rate', 'asc');
+        break;
+      case 'rate_desc':
+        qb.orderBy('f.hourly_rate', 'desc');
+        break;
+    }
+    return qb.orderBy('f.id'); // stable tie-break so pages never overlap
+  }
+
+  return {
+    async search(p: SearchParams): Promise<{ rows: FreelancerSummaryDTO[]; total: number }> {
+      const countQuery = applyFilters(
+        db('freelancers as f').join('categories as c', 'c.id', 'f.category_id'),
+        p,
+      ).count<{ n: string }[]>('f.id as n');
+      const rowsQuery = applySort(applyFilters(baseQuery(), p), p).limit(p.limit).offset(p.offset);
+
+      const [rows, [countRow]] = await Promise.all([rowsQuery, countQuery]);
+      return { rows: rows.map(toSummary), total: Number(countRow?.n ?? 0) };
+    },
+
+    async findProfileBySlug(slug: string): Promise<FreelancerProfileRecord | null> {
+      const row: Row | undefined = await baseQuery()
+        .select('f.bio', 'f.languages', 'f.is_hidden as isHidden', 'f.user_id as userId', 'u.created_at as memberSince')
+        .where('f.slug', slug)
+        .first();
+      if (!row) return null;
+      const freelancerId = row.id as string;
+
+      const [services, reviews] = await Promise.all([
+        db('services')
+          .where({ freelancer_id: freelancerId })
+          .orderBy('price')
+          .select('id', 'title', 'description', 'price', 'delivery_days as deliveryDays'),
+        db('reviews as r')
+          .join('users as u', 'u.id', 'r.client_id')
+          .where('r.freelancer_id', freelancerId)
+          .orderBy('r.created_at', 'desc')
+          .select('r.id', 'r.rating', 'r.comment', 'r.created_at as createdAt', 'u.id as reviewerId', 'u.full_name as reviewerName'),
+      ]);
+
+      return {
+        ...toSummary(row),
+        bio: row.bio as string,
+        languages: row.languages as string[],
+        memberSince: (row.memberSince as Date).toISOString(),
+        isHidden: row.isHidden as boolean,
+        userId: row.userId as string,
+        services: services.map(
+          (s): ServiceDTO => ({ ...s, price: Number(s.price), deliveryDays: Number(s.deliveryDays) }),
+        ),
+        reviews: reviews.map(
+          (r): ReviewDTO => ({
+            id: r.id,
+            rating: r.rating,
+            comment: r.comment,
+            createdAt: new Date(r.createdAt).toISOString(),
+            reviewer: { id: r.reviewerId, fullName: r.reviewerName },
+          }),
+        ),
+      };
+    },
+  };
+}
+
+export type FreelancerRepository = ReturnType<typeof createFreelancerRepository>;

@@ -1,8 +1,10 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
+import { authReducer } from '../store/slices/authSlice';
 import { uiReducer } from '../store/slices/uiSlice';
 
 const rootReducer = combineReducers({
+  auth: authReducer,
   ui: uiReducer,
 });
 

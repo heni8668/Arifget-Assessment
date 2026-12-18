@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, ChevronDown, Lock, MapPin, MessageSquareQuote, Quote, Search, Star, Users, Wallet } from 'lucide-react';
+import { ArrowRight, BadgeCheck, ChevronDown, LayoutGrid, Lock, MapPin, MessageSquareQuote, Quote, Search, Star, Users, Wallet } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../auth/useAuth';
 import { CategoryGrid, CategoryGridSkeleton } from '../components/category/CategoryGrid';
@@ -250,18 +250,27 @@ function SectionHeader({ eyebrow, title, text, link }: { eyebrow: string; title:
 
 function MarketplaceGlance({ summary }: { summary?: MarketplaceSummary }) {
   const items = [
-    { label: 'Freelancers', value: summary?.freelancers },
-    { label: 'Categories', value: summary?.categories },
-    { label: 'Client reviews', value: summary?.reviews },
-    { label: 'Average rating', value: summary?.avgRating?.toFixed(1) },
+    { label: 'Freelancers', value: summary?.freelancers, icon: Users },
+    { label: 'Categories', value: summary?.categories, icon: LayoutGrid },
+    { label: 'Client reviews', value: summary?.reviews, icon: MessageSquareQuote },
+    { label: 'Average rating', value: summary?.avgRating?.toFixed(1), icon: Star },
   ];
   return (
-    <section aria-label="Marketplace at a glance" className="mt-10 max-w-2xl">
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
-        {items.map(({ label, value }) => (
-          <div key={label} className="bg-white px-4 py-3">
-            <dt className="text-xs font-medium text-slate-500">{label}</dt>
-            <dd className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+    <section aria-label="Marketplace at a glance" className="mt-8 max-w-2xl sm:mt-10">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {items.map(({ label, value, icon: Icon }) => (
+          // Label first in the DOM for screen readers, shown under the number.
+          <div
+            key={label}
+            className="relative flex flex-col-reverse rounded-xl border border-slate-200 bg-white/80 py-3 pl-14 pr-3 shadow-sm backdrop-blur sm:pl-3 sm:pt-12"
+          >
+            <dt className="truncate text-xs font-medium text-slate-500">
+              <span className="absolute left-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg bg-brand-50 text-brand-700 ring-1 ring-brand-100 sm:top-3 sm:translate-y-0">
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              {label}
+            </dt>
+            <dd className="text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl">
               {summary ? (value ?? '—') : <Skeleton className="h-7 w-10" />}
             </dd>
           </div>

@@ -17,7 +17,7 @@ The login page has a button for each account, so you don't need to type them.
 ## What's in it
 
 - **Homepage:** a welcome hero with a search bar, service categories and featured freelancers.
-- **Freelancer listing:** full-text search with category, minimum-rating and sort filters. Filters live in the URL, so any search can be shared or bookmarked. Results are paginated.
+- **Freelancer listing:** full-text search with a category filter and sorting by relevance, rating or price. Filters live in the URL, so any search can be shared or bookmarked. Results are paginated.
 - **Freelancer profile:** bio, skills, services with prices, reviews, and a contact dialog.
 - **Accounts:** register as a client or a freelancer, log in, and stay logged in across reloads.
 - **Clients** can save freelancers and leave one review per freelancer.

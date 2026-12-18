@@ -65,13 +65,13 @@ export function CategoryTable() {
         </Button>
       )}
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="relative overflow-x-auto rounded-2xl border border-slate-200">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
-              <th scope="col" className="px-4 py-3">Category</th>
-              <th scope="col" className="px-4 py-3">Slug</th>
-              <th scope="col" className="px-4 py-3 text-right">Freelancers</th>
+              <th scope="col" className="px-3 py-3 sm:px-4">Category</th>
+              <th scope="col" className="hidden px-4 py-3 sm:table-cell">Slug</th>
+              <th scope="col" className="px-3 py-3 text-right sm:px-4">Freelancers</th>
               <th scope="col" className="px-4 py-3 text-right">
                 <span className="sr-only">Actions</span>
               </th>
@@ -80,15 +80,15 @@ export function CategoryTable() {
           <tbody className="divide-y divide-slate-100">
             {categories.data.map((c) => (
               <tr key={c.id}>
-                <th scope="row" className="px-4 py-3 font-medium text-slate-900">
+                <th scope="row" className="px-3 py-3 font-medium text-slate-900 sm:px-4">
                   <span className="flex items-center gap-2">
                     <CategoryIcon name={c.icon} className="size-4 text-brand-700" />
                     {c.name}
                   </span>
                 </th>
-                <td className="px-4 py-3 text-slate-500">{c.slug}</td>
-                <td className="px-4 py-3 text-right">{c.freelancerCount}</td>
-                <td className="px-4 py-3">
+                <td className="hidden px-4 py-3 text-slate-500 sm:table-cell">{c.slug}</td>
+                <td className="px-3 py-3 text-right sm:px-4">{c.freelancerCount}</td>
+                <td className="px-2 py-3 sm:px-4">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="sm" aria-label={`Edit ${c.name}`} onClick={() => setEditing(c)}>
                       <Pencil className="size-4" aria-hidden="true" />

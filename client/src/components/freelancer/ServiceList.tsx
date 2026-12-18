@@ -5,7 +5,7 @@ import { formatCurrency } from '../../utils/format';
 export function ServiceList({ services }: { services: Service[] }) {
   if (!services.length) return <p className="text-sm text-slate-600">No services listed yet.</p>;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {services.map((s) => (
         <li key={s.id} className="flex flex-col rounded-xl border border-slate-200 p-4">
           <h3 className="font-semibold text-slate-900">{s.title}</h3>

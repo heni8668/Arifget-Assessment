@@ -30,7 +30,7 @@ const columns = [
 export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
-      <Container className="grid gap-10 py-12 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+      <Container className="grid grid-cols-1 gap-10 py-12 md:grid-cols-[1.5fr_repeat(3,1fr)]">
         <div className="max-w-sm">
           <p className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900">
             <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-lg bg-brand-700 text-sm font-bold text-white">

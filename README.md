@@ -139,7 +139,7 @@ npm run dev                           # app on http://localhost:5173 (proxies /a
 
 ```bash
 cd server && npm run lint && npm run typecheck && npm test    # 212 tests: unit + integration on arifget_test
-cd client && npm run lint && npm run typecheck && npm test    # 97 component and page tests
+cd client && npm run lint && npm run typecheck && npm test    # 98 component and page tests
 ```
 
 GitHub Actions runs the same checks, plus production builds and `npm audit`, on every push and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)).

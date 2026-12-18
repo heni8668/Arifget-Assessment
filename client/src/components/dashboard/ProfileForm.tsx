@@ -61,12 +61,18 @@ export function ProfileForm({ profile }: { profile: FreelancerProfile }) {
           {errors.root.server.message}
         </p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="p-title" label="Professional title" error={err('title')}>
           <Input id="p-title" invalid={Boolean(err('title'))} aria-describedby={describedBy('p-title', err('title'))} {...register('title')} />
         </Field>
         <Field id="p-category" label="Category" error={err('categoryId')}>
-          <Select id="p-category" invalid={Boolean(err('categoryId'))} {...register('categoryId')}>
+          {/* Remount when the list arrives so the form re-applies its value; otherwise the browser keeps option #1. */}
+          <Select
+            key={categories.data ? 'loaded' : 'loading'}
+            id="p-category"
+            invalid={Boolean(err('categoryId'))}
+            {...register('categoryId')}
+          >
             {categories.data?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -78,7 +84,7 @@ export function ProfileForm({ profile }: { profile: FreelancerProfile }) {
       <Field id="p-bio" label="About you" error={err('bio')} hint="Tell clients what you do best. Up to 2000 characters.">
         <Textarea id="p-bio" rows={6} invalid={Boolean(err('bio'))} aria-describedby={describedBy('p-bio', err('bio'), 'hint')} {...register('bio')} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field id="p-rate" label="Hourly rate (ETB)" error={err('hourlyRate')}>
           <Input id="p-rate" inputMode="numeric" invalid={Boolean(err('hourlyRate'))} aria-describedby={describedBy('p-rate', err('hourlyRate'))} {...register('hourlyRate')} />
         </Field>

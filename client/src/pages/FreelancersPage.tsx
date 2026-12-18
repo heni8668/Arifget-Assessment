@@ -51,7 +51,7 @@ export default function FreelancersPage() {
         </Container>
       </section>
 
-      <Container className="grid gap-8 py-8 lg:grid-cols-[16rem_1fr] lg:py-10">
+      <Container className="grid grid-cols-1 gap-8 py-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-10">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <h2 className="mb-3 hidden text-xs font-semibold uppercase tracking-wide text-slate-500 lg:block">Categories</h2>
           {categories.data && (

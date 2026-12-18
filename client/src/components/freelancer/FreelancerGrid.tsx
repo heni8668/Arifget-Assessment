@@ -11,7 +11,7 @@ export function FreelancerGrid({
   renderAction?: (freelancer: FreelancerSummary) => ReactNode;
 }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {freelancers.map((f) => (
         <li key={f.id}>
           <FreelancerCard freelancer={f} action={renderAction?.(f)} />
@@ -23,7 +23,7 @@ export function FreelancerGrid({
 
 export function FreelancerGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
         <li key={i} className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex gap-4">

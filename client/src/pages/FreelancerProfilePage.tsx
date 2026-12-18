@@ -77,7 +77,7 @@ export default function FreelancerProfilePage() {
         />
       </Card>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Card className="p-6">
             <section aria-labelledby="about-heading">
@@ -129,7 +129,7 @@ export default function FreelancerProfilePage() {
           </Card>
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
           <Card className="p-6">
             <p className="text-sm text-slate-600">Hourly rate</p>
             <p className="text-2xl font-bold text-slate-900">

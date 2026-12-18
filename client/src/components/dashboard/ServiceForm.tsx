@@ -58,7 +58,7 @@ export function ServiceForm({
       <Field id={f('description')} label="Description" error={errors.description?.message}>
         <Textarea id={f('description')} rows={3} invalid={Boolean(errors.description)} aria-describedby={describedBy(f('description'), errors.description?.message)} {...register('description')} />
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field id={f('price')} label="Price (ETB)" error={errors.price?.message}>
           <Input id={f('price')} inputMode="numeric" invalid={Boolean(errors.price)} aria-describedby={describedBy(f('price'), errors.price?.message)} {...register('price')} />
         </Field>

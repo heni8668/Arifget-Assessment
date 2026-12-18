@@ -51,7 +51,7 @@ export function CategoryForm({
 
   const f = (n: string) => `${uid}-${n}`;
   return (
-    <form onSubmit={submit} noValidate className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[1fr_2fr_1fr_auto] sm:items-start">
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[1fr_2fr_1fr_auto] sm:items-start">
       <Field id={f('name')} label="Name" error={errors.name?.message}>
         <Input id={f('name')} invalid={Boolean(errors.name)} aria-describedby={describedBy(f('name'), errors.name?.message)} {...register('name')} />
       </Field>

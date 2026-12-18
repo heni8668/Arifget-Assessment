@@ -54,7 +54,7 @@ export default function HomePage() {
     <>
       <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-brand-50/80 via-white to-white">
         <div aria-hidden="true" className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-        <Container className="relative grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:py-20">
+        <Container className="relative grid grid-cols-1 items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-800 shadow-sm">
               <span className="size-1.5 rounded-full bg-brand-500" aria-hidden="true" />
@@ -142,7 +142,7 @@ export default function HomePage() {
       </section>
 
       <section id="how-it-works" className="scroll-mt-20 border-t border-slate-200 py-16 sm:py-20">
-        <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">How it works</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">From search to hire in three steps</h2>
@@ -167,7 +167,7 @@ export default function HomePage() {
 
           <div>
             <h2 className="sr-only">Why Arifget</h2>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {reasons.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                   <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
@@ -183,7 +183,7 @@ export default function HomePage() {
       </section>
 
       <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
-        <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">FAQ</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Frequently asked questions</h2>
@@ -339,7 +339,7 @@ function ClientReviews() {
   const reviews = useFeaturedReviews(3);
   if (reviews.isError) return null;
   return (
-    <ul className="mt-8 grid gap-5 md:grid-cols-3">
+    <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
       {reviews.isPending
         ? Array.from({ length: 3 }, (_, i) => (
             <li key={i}>
@@ -347,7 +347,7 @@ function ClientReviews() {
             </li>
           ))
         : reviews.data.map((r) => (
-            <li key={r.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <li key={r.id} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="flex gap-0.5" role="img" aria-label={`Rated ${r.rating} out of 5`}>
                   {Array.from({ length: 5 }, (_, i) => (

@@ -1,5 +1,5 @@
 import type { Repositories } from '../container';
-import type { ReviewDTO } from '../types/dto';
+import type { FeaturedReviewDTO, ReviewDTO } from '../types/dto';
 import { ApiError } from '../utils/ApiError';
 import type { CreateReviewInput } from '../validators/review.validators';
 
@@ -19,6 +19,10 @@ export function createReviewService({ repos }: { repos: Repositories }) {
         }
         throw err;
       }
+    },
+
+    featured(limit: number): Promise<FeaturedReviewDTO[]> {
+      return repos.reviews.findFeatured(limit);
     },
 
     async remove(reviewId: string): Promise<void> {

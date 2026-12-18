@@ -60,6 +60,15 @@ export interface Service {
   deliveryDays: number;
 }
 
+export interface FeaturedReview {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  reviewer: { fullName: string };
+  freelancer: { slug: string; fullName: string; title: string; avatarUrl: string };
+}
+
 export interface Review {
   id: string;
   rating: number;

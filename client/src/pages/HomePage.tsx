@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Lock, MapPin, MessageSquareQuote, Search, Star, Users, Wallet } from 'lucide-react';
+import { ArrowRight, BadgeCheck, ChevronDown, Lock, MapPin, MessageSquareQuote, Quote, Search, Star, Users, Wallet } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../auth/useAuth';
 import { CategoryGrid, CategoryGridSkeleton } from '../components/category/CategoryGrid';
@@ -11,12 +11,22 @@ import { ButtonLink } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/ErrorState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useCategories } from '../hooks/useCategories';
+import { useFeaturedReviews } from '../hooks/useFeaturedReviews';
 import { useFreelancers } from '../hooks/useFreelancers';
 import type { FreelancerSummary } from '../types/api';
 import { formatCurrency } from '../utils/format';
 import { summarizeMarketplace, type MarketplaceSummary } from '../utils/marketplaceStats';
 
 const popular = ['React', 'Logo design', 'Translation', 'Flutter', 'SEO'];
+
+const faqs = [
+  { q: 'Do I need an account to browse?', a: 'No. Anyone can search freelancers, open profiles and read reviews. You only need a free account to save freelancers or write a review.' },
+  { q: 'What currency are the rates in?', a: 'All prices are in Ethiopian Birr (ETB). Profiles show an hourly rate, and each service has a fixed price with a delivery time.' },
+  { q: 'How are ratings calculated?', a: 'Only signed-in clients can review, and each client can review a freelancer once. A rating is the average of those reviews.' },
+  { q: 'How do I contact a freelancer?', a: 'Open their profile and choose Contact. Messaging is outside the scope of this demo, so the dialog explains what would happen next.' },
+  { q: 'Can I offer my own services?', a: 'Yes. Join as a freelancer to build a profile with your skills, hourly rate and up to six services that clients can find in search.' },
+  { q: 'How is my account protected?', a: 'Passwords are hashed with Argon2id, sessions use short-lived tokens with an httpOnly refresh cookie, and every action is checked against your role.' },
+];
 
 const steps = [
   { icon: Search, title: 'Search', text: 'Describe what you need or browse a category to see who fits.' },
@@ -44,7 +54,7 @@ export default function HomePage() {
     <>
       <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-brand-50/80 via-white to-white">
         <div aria-hidden="true" className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-        <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:py-24">
+        <Container className="relative grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-800 shadow-sm">
               <span className="size-1.5 rounded-full bg-brand-500" aria-hidden="true" />
@@ -78,27 +88,8 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section id="categories" className="scroll-mt-20 py-16 sm:py-20">
-        <Container>
-          <SectionHeader
-            eyebrow="Categories"
-            title="Browse by category"
-            text="Compare categories by supply, rating, starting rate and in-demand skills."
-            link={{ to: '/freelancers', label: 'All freelancers' }}
-          />
-          <div className="mt-8">
-            {categories.isPending ? (
-              <CategoryGridSkeleton />
-            ) : categories.isError ? (
-              <ErrorState message="We could not load categories." onRetry={() => categories.refetch()} />
-            ) : (
-              <CategoryGrid categories={categories.data} />
-            )}
-          </div>
-        </Container>
-      </section>
 
-      <section className="border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
+      <section className="py-16 sm:py-20">
         <Container>
           <SectionHeader
             eyebrow="Featured"
@@ -120,8 +111,37 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+      <section aria-labelledby="clients-heading" className="border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
+        <Container>
+          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Testimonials</p>
+          <h2 id="clients-heading" className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+            What clients say
+          </h2>
+          <p className="mt-2 text-slate-600">Recent reviews left by clients after working with freelancers here.</p>
+          <ClientReviews />
+        </Container>
+      </section>
+      <section id="categories" className="scroll-mt-20 py-16 sm:py-20">
+        <Container>
+          <SectionHeader
+            eyebrow="Categories"
+            title="Browse by category"
+            text="Compare categories by supply, rating, starting rate and in-demand skills."
+            link={{ to: '/freelancers', label: 'All freelancers' }}
+          />
+          <div className="mt-8">
+            {categories.isPending ? (
+              <CategoryGridSkeleton />
+            ) : categories.isError ? (
+              <ErrorState message="We could not load categories." onRetry={() => categories.refetch()} />
+            ) : (
+              <CategoryGrid categories={categories.data} />
+            )}
+          </div>
+        </Container>
+      </section>
 
-      <section className="py-16 sm:py-20">
+      <section id="how-it-works" className="scroll-mt-20 border-t border-slate-200 py-16 sm:py-20">
         <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">How it works</p>
@@ -162,7 +182,28 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="pb-20">
+      <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
+        <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">FAQ</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Frequently asked questions</h2>
+            <p className="mt-3 text-slate-600">Everything you need to know before you start.</p>
+          </div>
+          <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+            {faqs.map(({ q, a }) => (
+              <details key={q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-900">
+                  {q}
+                  <ChevronDown className="size-5 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{a}</p>
+              </details>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="py-20">
         <Container>
           <div className="relative overflow-hidden rounded-3xl bg-brand-950 px-6 py-12 text-white sm:px-12 lg:py-14">
             <div aria-hidden="true" className="bg-grid-light absolute inset-0 [mask-image:linear-gradient(to_left,black,transparent)]" />
@@ -282,5 +323,52 @@ function PreviewFact({ label, value }: { label: string; value: string }) {
       <p className="text-base font-bold text-slate-900">{value}</p>
       <p className="text-xs text-slate-500">{label}</p>
     </div>
+  );
+}
+
+function ClientReviews() {
+  const reviews = useFeaturedReviews(3);
+  if (reviews.isError) return null;
+  return (
+    <ul className="mt-8 grid gap-5 md:grid-cols-3">
+      {reviews.isPending
+        ? Array.from({ length: 3 }, (_, i) => (
+            <li key={i}>
+              <Skeleton className="h-56 rounded-2xl" />
+            </li>
+          ))
+        : reviews.data.map((r) => (
+            <li key={r.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="flex gap-0.5" role="img" aria-label={`Rated ${r.rating} out of 5`}>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star
+                      key={i}
+                      aria-hidden="true"
+                      className={i < r.rating ? 'size-4 fill-amber-400 text-amber-400' : 'size-4 text-slate-200'}
+                    />
+                  ))}
+                </span>
+                <Quote className="size-6 text-brand-100" aria-hidden="true" />
+              </div>
+              <blockquote className="mt-4 flex-1 text-slate-700">
+                <p>&ldquo;{r.comment}&rdquo;</p>
+              </blockquote>
+              <div className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
+                <Avatar src={r.freelancer.avatarUrl} name={r.freelancer.fullName} size="sm" />
+                <div className="min-w-0 text-sm">
+                  <p className="font-semibold text-slate-900">{r.reviewer.fullName}</p>
+                  <p className="truncate text-slate-500">
+                    hired{' '}
+                    <Link to={`/freelancers/${r.freelancer.slug}`} className="font-medium text-brand-700 hover:underline">
+                      {r.freelancer.fullName}
+                    </Link>
+                    {`, ${r.freelancer.title}`}
+                  </p>
+                </div>
+              </div>
+            </li>
+          ))}
+    </ul>
   );
 }

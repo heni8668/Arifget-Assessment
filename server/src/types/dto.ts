@@ -48,6 +48,16 @@ export interface ReviewDTO {
   reviewer: { id: string; fullName: string };
 }
 
+/** A review shown on the homepage: who wrote it, about whom, without account details. */
+export interface FeaturedReviewDTO {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  reviewer: { fullName: string };
+  freelancer: { slug: string; fullName: string; title: string; avatarUrl: string };
+}
+
 export interface FreelancerProfileDTO extends FreelancerSummaryDTO {
   bio: string;
   languages: string[];

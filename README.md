@@ -16,7 +16,7 @@ The login page has a button for each account, so you don't need to type them.
 
 ## What's in it
 
-- **Homepage:** a welcome hero with search and live marketplace numbers, category cards with real insights (freelancers, average rating, starting rate, top skills) and featured freelancers.
+- **Homepage:** a welcome hero with search and live marketplace numbers, top-rated freelancers, recent client reviews, category cards with real insights (freelancers, average rating, starting rate, top skills) , how it works and an FAQ.
 - **Freelancer listing:** full-text search with a category filter and sorting by relevance, rating or price. Filters live in the URL, so any search can be shared or bookmarked. Results are paginated.
 - **Freelancer profile:** bio, skills, services with prices, reviews, and a contact dialog.
 - **Accounts:** register as a client or a freelancer, log in, and stay logged in across reloads.
@@ -138,8 +138,8 @@ npm run dev                           # app on http://localhost:5173 (proxies /a
 ## Tests and checks
 
 ```bash
-cd server && npm run lint && npm run typecheck && npm test    # 206 tests: unit + integration on arifget_test
-cd client && npm run lint && npm run typecheck && npm test    # 92 component and page tests
+cd server && npm run lint && npm run typecheck && npm test    # 212 tests: unit + integration on arifget_test
+cd client && npm run lint && npm run typecheck && npm test    # 97 component and page tests
 ```
 
 GitHub Actions runs the same checks, plus production builds and `npm audit`, on every push and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)).

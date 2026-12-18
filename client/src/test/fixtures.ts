@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders } from 'axios';
-import type { AuthUser, Category, FreelancerProfile, FreelancerSummary, Paginated } from '../types/api';
+import type { AuthUser, Category, FeaturedReview, FreelancerProfile, FreelancerSummary, Paginated } from '../types/api';
 
 type CategoryStats = Pick<Category, 'reviewCount' | 'avgRating' | 'startingRate' | 'topSkills'>;
 const stats = (reviewCount: number, avgRating: number | null, startingRate: number | null, topSkills: string[] = []): CategoryStats => ({
@@ -112,3 +112,30 @@ export const signedInAs = (role: AuthUser['role']) => ({
 });
 
 export const guestState = { auth: { user: null, accessToken: null, status: 'guest' as const } };
+
+export const featuredReviewsFixture: FeaturedReview[] = [
+  {
+    id: 'r-1',
+    rating: 5,
+    comment: 'Delivered ahead of schedule and communicated clearly.',
+    createdAt: '2026-12-15T09:00:00.000Z',
+    reviewer: { fullName: 'Hana Desta' },
+    freelancer: { slug: 'abebe-kebede', fullName: 'Abebe Kebede', title: 'Full-Stack Developer', avatarUrl: '' },
+  },
+  {
+    id: 'r-2',
+    rating: 5,
+    comment: 'Beautiful brand work, exactly what we needed.',
+    createdAt: '2026-12-10T09:00:00.000Z',
+    reviewer: { fullName: 'Mikias Tefera' },
+    freelancer: { slug: 'rahel-tesfaye', fullName: 'Rahel Tesfaye', title: 'Brand & Logo Designer', avatarUrl: '' },
+  },
+  {
+    id: 'r-3',
+    rating: 4,
+    comment: 'Solid translation with quick turnaround.',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    reviewer: { fullName: 'Saron Abebe' },
+    freelancer: { slug: 'kidus-haile', fullName: 'Kidus Haile', title: 'Amharic–English Translator', avatarUrl: '' },
+  },
+];

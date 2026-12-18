@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import type { ReviewService } from '../services/review.service';
-import type { CreateReviewInput } from '../validators/review.validators';
+import type { CreateReviewInput, FeaturedReviewsQuery } from '../validators/review.validators';
 
 export function createReviewController(reviewService: ReviewService) {
   const create: RequestHandler = async (req, res) => {
@@ -9,7 +9,12 @@ export function createReviewController(reviewService: ReviewService) {
     res.status(201).json({ data: review });
   };
 
-  return { create };
+  const featured: RequestHandler = async (_req, res) => {
+    const { limit } = res.locals.query as FeaturedReviewsQuery;
+    res.json({ data: await reviewService.featured(limit) });
+  };
+
+  return { create, featured };
 }
 
 export type ReviewController = ReturnType<typeof createReviewController>;

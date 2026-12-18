@@ -5,7 +5,7 @@ import { Toaster } from '../ui/Toaster';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
-/** Scrolls to #anchors (e.g. /#categories) after navigation. */
+/** Scrolls to #anchors (e.g. /#how-it-works) after navigation. */
 function useHashScroll() {
   const { hash, pathname } = useLocation();
   useEffect(() => {

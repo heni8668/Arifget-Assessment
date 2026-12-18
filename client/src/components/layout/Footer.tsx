@@ -6,7 +6,7 @@ const columns = [
     title: 'For clients',
     links: [
       { to: '/freelancers', label: 'Find talent' },
-      { to: '/#categories', label: 'Browse categories' },
+      { to: '/#how-it-works', label: 'How it works' },
       { to: '/register', label: 'Create an account' },
     ],
   },

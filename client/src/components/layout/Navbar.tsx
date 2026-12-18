@@ -12,22 +12,40 @@ import { UserMenu } from './UserMenu';
 interface NavItem {
   to: string;
   label: string;
+  /** Points at a section of a page, so it is never "the current page". */
+  section?: boolean;
 }
 
 const publicLinks: NavItem[] = [
   { to: '/freelancers', label: 'Find talent' },
-  { to: '/#categories', label: 'Categories' },
+  { to: '/#how-it-works', label: 'How it works', section: true },
 ];
+const guestLinks: NavItem[] = [{ to: '/register?role=freelancer', label: 'For freelancers', section: true }];
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn('rounded-md px-3 py-2 text-sm font-medium', isActive ? 'text-brand-800' : 'text-slate-700 hover:text-slate-900');
+
+function NavItemLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
+  if (item.section) {
+    return (
+      <Link to={item.to} className={linkClass({ isActive: false })} onClick={onClick}>
+        {item.label}
+      </Link>
+    );
+  }
+  return (
+    <NavLink to={item.to} className={linkClass} onClick={onClick}>
+      {item.label}
+    </NavLink>
+  );
+}
 
 export function Navbar() {
   const dispatch = useAppDispatch();
   const open = useAppSelector((s) => s.ui.mobileMenuOpen);
   const { user, status } = useAppSelector((s) => s.auth);
   const close = () => dispatch(closeMobileMenu());
-  const links = user ? [...publicLinks, roleLink(user)] : publicLinks;
+  const links = user ? [...publicLinks, roleLink(user)] : [...publicLinks, ...guestLinks];
   const isGuest = status === 'guest';
 
   return (
@@ -44,9 +62,7 @@ export function Navbar() {
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
-            <NavLink key={l.to} to={l.to} className={linkClass}>
-              {l.label}
-            </NavLink>
+            <NavItemLink key={l.to} item={l} />
           ))}
         </nav>
 
@@ -78,9 +94,7 @@ export function Navbar() {
         <nav id="mobile-menu" aria-label="Mobile" className="border-t border-slate-200 px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">
             {links.map((l) => (
-              <NavLink key={l.to} to={l.to} className={linkClass} onClick={close}>
-                {l.label}
-              </NavLink>
+              <NavItemLink key={l.to} item={l} onClick={close} />
             ))}
             {user && <MobileLogout onDone={close} />}
             {isGuest && (

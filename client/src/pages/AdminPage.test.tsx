@@ -17,17 +17,48 @@ describe('AdminPage — categories', () => {
     expect(within(row).getByText('3')).toBeInTheDocument();
   });
 
-  it('creates a category', async () => {
+  it('creates a category in a modal', async () => {
     vi.spyOn(categoryService, 'list').mockResolvedValueOnce(categoriesFixture).mockResolvedValue([...categoriesFixture, music]);
     const create = vi.spyOn(adminService, 'createCategory').mockResolvedValue(music);
     renderRoute('/admin', { preloadedState: signedInAs('admin') });
     await userEvent.click(await screen.findByRole('button', { name: /new category/i }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Music & Audio');
-    await userEvent.type(screen.getByLabelText('Description'), 'Mixing');
-    await userEvent.type(screen.getByLabelText(/icon/i), 'music');
-    await userEvent.click(screen.getByRole('button', { name: /save category/i }));
+    const dialog = screen.getByRole('dialog', { name: 'New category' });
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Music & Audio');
+    await userEvent.type(within(dialog).getByLabelText('Description'), 'Mixing');
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Music' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: /create category/i }));
     expect(create).toHaveBeenCalledWith({ name: 'Music & Audio', description: 'Mixing', icon: 'music' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await screen.findByRole('row', { name: /music & audio/i })).toBeInTheDocument();
+  });
+
+  it('edits a category in a modal that starts filled in', async () => {
+    vi.spyOn(categoryService, 'list').mockResolvedValue(categoriesFixture);
+    const update = vi.spyOn(adminService, 'updateCategory').mockResolvedValue({ ...categoriesFixture[3]!, name: 'Software & IT' });
+    renderRoute('/admin', { preloadedState: signedInAs('admin') });
+    const row = await screen.findByRole('row', { name: /development & it/i });
+    await userEvent.click(within(row).getByRole('button', { name: 'Edit Development & IT' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit category' });
+    expect(within(dialog).getByLabelText('Name')).toHaveValue('Development & IT');
+    expect(within(dialog).getByLabelText('Name')).toHaveFocus();
+    expect(within(dialog).getByRole('radio', { name: 'Code' })).toBeChecked();
+    await userEvent.clear(within(dialog).getByLabelText('Name'));
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Software & IT');
+    await userEvent.click(within(dialog).getByRole('button', { name: /save changes/i }));
+    expect(update).toHaveBeenCalledWith(4, { name: 'Software & IT', description: 'Code', icon: 'code' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('closes the category modal with Escape without saving', async () => {
+    vi.spyOn(categoryService, 'list').mockResolvedValue(categoriesFixture);
+    const update = vi.spyOn(adminService, 'updateCategory');
+    renderRoute('/admin', { preloadedState: signedInAs('admin') });
+    const row = await screen.findByRole('row', { name: /writing/i });
+    await userEvent.click(within(row).getByRole('button', { name: 'Edit Writing' }));
+    expect(screen.getByRole('dialog', { name: 'Edit category' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('shows the server reason when a category cannot be deleted', async () => {

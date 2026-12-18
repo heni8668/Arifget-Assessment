@@ -1,5 +1,5 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useCreateCategory, useDeleteCategory, useUpdateCategory } from '../../hooks/useAdmin';
 import { useCategories } from '../../hooks/useCategories';
 import { useToast } from '../../hooks/useToast';
@@ -9,6 +9,7 @@ import { CategoryIcon } from '../category/categoryIcons';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { ErrorState } from '../ui/ErrorState';
+import { Modal } from '../ui/Modal';
 import { Skeleton } from '../ui/Skeleton';
 import { CategoryForm } from './CategoryForm';
 
@@ -21,6 +22,11 @@ export function CategoryTable() {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
+
+  const close = useCallback(() => {
+    setAdding(false);
+    setEditing(null);
+  }, []);
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -39,14 +45,21 @@ export function CategoryTable() {
 
   return (
     <div className="space-y-4">
-      {adding || editing ? (
+      <Button variant="secondary" onClick={() => setAdding(true)}>
+        <Plus className="size-4" aria-hidden="true" /> New category
+      </Button>
+
+      <Modal
+        open={adding || Boolean(editing)}
+        onClose={close}
+        size="lg"
+        title={editing ? 'Edit category' : 'New category'}
+        description={editing ? `Changes apply everywhere "${editing.name}" appears.` : 'Add a category freelancers can choose for their profile.'}
+      >
         <CategoryForm
           key={editing?.id ?? 'new'}
           initial={editing ?? undefined}
-          onCancel={() => {
-            setAdding(false);
-            setEditing(null);
-          }}
+          onCancel={close}
           onSubmit={async (values) => {
             if (editing) {
               await updateCategory.mutateAsync({ id: editing.id, patch: values });
@@ -55,15 +68,10 @@ export function CategoryTable() {
               await createCategory.mutateAsync(values);
               toast('success', 'Category created');
             }
-            setAdding(false);
-            setEditing(null);
+            close();
           }}
         />
-      ) : (
-        <Button variant="secondary" onClick={() => setAdding(true)}>
-          <Plus className="size-4" aria-hidden="true" /> New category
-        </Button>
-      )}
+      </Modal>
 
       <div className="relative overflow-x-auto rounded-2xl border border-slate-200">
         <table className="w-full text-left text-sm">

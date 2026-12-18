@@ -1,0 +1,42 @@
+import {
+  Box,
+  Briefcase,
+  Calculator,
+  Camera,
+  ChartColumn,
+  Clapperboard,
+  Code,
+  GraduationCap,
+  Headset,
+  HeartPulse,
+  Languages,
+  Megaphone,
+  Music,
+  Palette,
+  PenLine,
+  Scale,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
+
+/** Explicit list (not a dynamic import of every icon) keeps the bundle small. Unknown names fall back to a briefcase. */
+export const CATEGORY_ICON_OPTIONS = [
+  { value: 'code', label: 'Code', icon: Code },
+  { value: 'palette', label: 'Palette', icon: Palette },
+  { value: 'pen-line', label: 'Pen', icon: PenLine },
+  { value: 'megaphone', label: 'Megaphone', icon: Megaphone },
+  { value: 'clapperboard', label: 'Video', icon: Clapperboard },
+  { value: 'languages', label: 'Languages', icon: Languages },
+  { value: 'chart-column', label: 'Chart', icon: ChartColumn },
+  { value: 'headset', label: 'Headset', icon: Headset },
+  { value: 'music', label: 'Music', icon: Music },
+  { value: 'camera', label: 'Camera', icon: Camera },
+  { value: 'graduation-cap', label: 'Education', icon: GraduationCap },
+  { value: 'calculator', label: 'Finance', icon: Calculator },
+  { value: 'scale', label: 'Legal', icon: Scale },
+  { value: 'wrench', label: 'Engineering', icon: Wrench },
+  { value: 'heart-pulse', label: 'Health', icon: HeartPulse },
+  { value: 'briefcase', label: 'Business', icon: Briefcase },
+  { value: 'box', label: 'Other', icon: Box },
+] as const satisfies readonly { value: string; label: string; icon: LucideIcon }[];
+

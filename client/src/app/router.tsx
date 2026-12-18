@@ -14,6 +14,7 @@ const RegisterPage = lazy(() => import('../pages/RegisterPage'));
 const ForbiddenPage = lazy(() => import('../pages/ForbiddenPage'));
 const SavedPage = lazy(() => import('../pages/SavedPage'));
 const DashboardProfilePage = lazy(() => import('../pages/DashboardProfilePage'));
+const AdminPage = lazy(() => import('../pages/AdminPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const page = (element: ReactNode) => <Suspense fallback={<PageSpinner />}>{element}</Suspense>;
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
         path: 'dashboard/profile',
         element: page(<RequireAuth permission="profile:update:own"><DashboardProfilePage /></RequireAuth>),
       },
+      { path: 'admin', element: page(<RequireAuth permission="category:manage"><AdminPage /></RequireAuth>) },
       { path: '403', element: page(<ForbiddenPage />) },
       { path: '*', element: page(<NotFoundPage />) },
     ],

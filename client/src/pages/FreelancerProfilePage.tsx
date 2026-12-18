@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth';
 import { ContactModal } from '../components/freelancer/ContactModal';
 import { ProfileHeader } from '../components/freelancer/ProfileHeader';
 import { ReviewForm } from '../components/freelancer/ReviewForm';
+import { RemoveReviewButton } from '../components/freelancer/RemoveReviewButton';
 import { ReviewList } from '../components/freelancer/ReviewList';
 import { SaveButton } from '../components/freelancer/SaveButton';
 import { ServiceList } from '../components/freelancer/ServiceList';
@@ -117,7 +118,12 @@ export default function FreelancerProfilePage() {
                   <ReviewForm slug={profile.slug} />
                 </div>
               )}
-              <ReviewList reviews={profile.reviews} />
+              <ReviewList
+                reviews={profile.reviews}
+                renderReviewActions={
+                  can('review:delete') ? (review) => <RemoveReviewButton slug={profile.slug} review={review} /> : undefined
+                }
+              />
             </section>
           </Card>
         </div>

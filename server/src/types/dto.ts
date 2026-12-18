@@ -7,6 +7,14 @@ export interface CategoryDTO {
   description: string;
   icon: string;
   freelancerCount: number;
+  /** Reviews across the category's visible freelancers. */
+  reviewCount: number;
+  /** Mean of those reviews, one decimal; null when there are none. */
+  avgRating: number | null;
+  /** Lowest hourly rate in the category; null when it has no freelancers. */
+  startingRate: number | null;
+  /** Up to three most common skills, ties broken alphabetically. */
+  topSkills: string[];
 }
 
 export interface FreelancerSummaryDTO {

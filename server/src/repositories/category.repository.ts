@@ -1,6 +1,8 @@
 import type { Knex } from 'knex';
 import type { CategoryDTO } from '../types/dto';
 
+const TOP_SKILLS = 3;
+
 export interface CategoryInput {
   name?: string;
   slug?: string;
@@ -42,14 +44,48 @@ export function createCategoryRepository(db: Knex) {
     },
   };
 
+  /**
+   * Categories with marketplace stats over visible freelancers only. Each stat is its own
+   * lateral subquery so the joins never multiply rows (reviews x skills).
+   */
   function withCounts() {
+    const visibleIn = 'f.category_id = c.id and f.is_hidden = false';
     return db('categories as c')
-      .leftJoin('freelancers as f', function joinVisible() {
-        this.on('f.category_id', '=', 'c.id').andOnVal('f.is_hidden', '=', false);
-      })
-      .groupBy('c.id')
+      .joinRaw(
+        `cross join lateral (
+           select count(*)::int as freelancer_count, min(f.hourly_rate)::float8 as starting_rate
+           from freelancers f where ${visibleIn}
+         ) fs`,
+      )
+      .joinRaw(
+        `cross join lateral (
+           select count(r.id)::int as review_count, round(avg(r.rating), 1)::float8 as avg_rating
+           from reviews r join freelancers f on f.id = r.freelancer_id where ${visibleIn}
+         ) rs`,
+      )
+      .joinRaw(
+        `cross join lateral (
+           select coalesce(array_agg(t.name::text order by t.n desc, t.name), '{}'::text[]) as top_skills
+           from (
+             select s.name, count(*) as n
+             from freelancer_skills fsk
+             join skills s on s.id = fsk.skill_id
+             join freelancers f on f.id = fsk.freelancer_id
+             where ${visibleIn}
+             group by s.name
+             order by n desc, s.name
+             limit ${TOP_SKILLS}
+           ) t
+         ) ts`,
+      )
       .select('c.id', 'c.name', 'c.slug', 'c.description', 'c.icon')
-      .select(db.raw('count(f.id)::int as "freelancerCount"'));
+      .select({
+        freelancerCount: 'fs.freelancer_count',
+        startingRate: 'fs.starting_rate',
+        reviewCount: 'rs.review_count',
+        avgRating: 'rs.avg_rating',
+        topSkills: 'ts.top_skills',
+      });
   }
 }
 

@@ -21,6 +21,7 @@ import { useSlowLoading } from '../hooks/useSlowLoading';
 import { toApiError } from '../services/apiClient';
 import { openModal } from '../store/slices/uiSlice';
 import { formatCurrency, formatDate } from '../utils/format';
+import { Container } from '../components/layout/Container';
 
 export default function FreelancerProfilePage() {
   const { slug = '' } = useParams();
@@ -31,10 +32,10 @@ export default function FreelancerProfilePage() {
 
   if (query.isPending) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <Container className="py-10">
         {slow && <SlowServerNotice />}
         <PageSpinner label="Loading profile…" />
-      </div>
+      </Container>
     );
   }
 
@@ -59,7 +60,7 @@ export default function FreelancerProfilePage() {
   const profile = query.data;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <Container className="py-8">
       <Link to="/freelancers" className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
         <ArrowLeft className="size-4" aria-hidden="true" /> Back to search
       </Link>
@@ -163,6 +164,6 @@ export default function FreelancerProfilePage() {
       </div>
 
       <ContactModal name={profile.fullName} />
-    </div>
+    </Container>
   );
 }

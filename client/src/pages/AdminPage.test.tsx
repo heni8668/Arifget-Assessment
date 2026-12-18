@@ -1,3 +1,4 @@
+import type { Category } from '../types/api';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { adminService } from '../services/admin.service';
@@ -6,7 +7,7 @@ import { freelancerService } from '../services/freelancer.service';
 import { apiError, categoriesFixture, makeFreelancer, makeProfile, page, signedInAs } from '../test/fixtures';
 import { renderRoute } from '../test/renderWithProviders';
 
-const music = { id: 99, name: 'Music & Audio', slug: 'music-audio', description: 'Mixing', icon: 'music', freelancerCount: 0 };
+const music: Category = { id: 99, name: 'Music & Audio', slug: 'music-audio', description: 'Mixing', icon: 'music', freelancerCount: 0, reviewCount: 0, avgRating: null, startingRate: null, topSkills: [] };
 
 describe('AdminPage — categories', () => {
   it('lists categories with freelancer counts', async () => {

@@ -31,6 +31,10 @@ export interface Category {
   description: string;
   icon: string;
   freelancerCount: number;
+  reviewCount: number;
+  avgRating: number | null;
+  startingRate: number | null;
+  topSkills: string[];
 }
 
 export interface FreelancerSummary {

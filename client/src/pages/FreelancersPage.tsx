@@ -17,6 +17,7 @@ import { useSearchFilters } from '../hooks/useSearchFilters';
 import { useSlowLoading } from '../hooks/useSlowLoading';
 import type { FreelancerSort } from '../types/api';
 import { PAGE_SIZE, SORT_OPTIONS } from '../utils/constants';
+import { Container } from '../components/layout/Container';
 
 export default function FreelancersPage() {
   const sortId = useId();
@@ -35,71 +36,90 @@ export default function FreelancersPage() {
   const total = results.data?.meta.total ?? 0;
   const hasFilters = Boolean(filters.q || filters.category);
 
+  const activeCategory = categories.data?.find((c) => c.slug === filters.category);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <header className="space-y-5">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Find freelancers</h1>
-          <p className="mt-1 text-slate-600">Search by name, skill or what you need done.</p>
-        </div>
-        <SearchBar defaultValue={filters.q} onSearch={onSearch} live />
-        {categories.data && (
-          <CategoryChips categories={categories.data} value={filters.category} onChange={(category) => setFilters({ category })} />
-        )}
-      </header>
-
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600" aria-live="polite">
-          {results.isSuccess && `${total} freelancer${total === 1 ? '' : 's'}`}
-        </p>
-        <div className="flex items-center gap-2">
-          <label htmlFor={sortId} className="text-sm text-slate-600">
-            Sort by
-          </label>
-          <Select
-            id={sortId}
-            value={filters.sort}
-            onChange={(e) => setFilters({ sort: e.target.value as FreelancerSort })}
-            className="w-48"
-          >
-            {SORT_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </Select>
-        </div>
-      </div>
-
-      <section className="mt-6 space-y-6" aria-busy={results.isFetching}>
-        {slow && <SlowServerNotice />}
-        {results.isPending ? (
-          <FreelancerGridSkeleton />
-        ) : results.isError ? (
-          <ErrorState message="We could not load freelancers." onRetry={() => results.refetch()} />
-        ) : results.data.data.length === 0 ? (
-          <EmptyState
-            icon={<SearchX className="size-10" />}
-            title="No freelancers match your search"
-            description="Try a different keyword or browse all categories."
-            action={
-              hasFilters && (
-                <Button variant="secondary" onClick={clearFilters}>
-                  Clear filters
-                </Button>
-              )
-            }
-          />
-        ) : (
-          <>
-            <FreelancerGrid
-              freelancers={results.data.data}
-              renderAction={can('saved:write') ? (f) => <SaveButton freelancer={f} /> : undefined}
-            />
-            <Pagination page={results.data.meta.page} totalPages={results.data.meta.totalPages} onChange={onPage} />
-          </>
-        )}
+    <>
+      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-brand-50/70 to-white">
+        <div aria-hidden="true" className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
+        <Container className="relative py-10 sm:py-12">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Find freelancers</h1>
+          <p className="mt-2 text-slate-600">Search by name, skill or what you need done.</p>
+          <div className="mt-6 max-w-3xl">
+            <SearchBar defaultValue={filters.q} onSearch={onSearch} live />
+          </div>
+        </Container>
       </section>
-    </div>
+
+      <Container className="grid gap-8 py-8 lg:grid-cols-[16rem_1fr] lg:py-10">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <h2 className="mb-3 hidden text-xs font-semibold uppercase tracking-wide text-slate-500 lg:block">Categories</h2>
+          {categories.data && (
+            <CategoryChips categories={categories.data} value={filters.category} onChange={(category) => setFilters({ category })} />
+          )}
+        </aside>
+
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p className="text-sm text-slate-600" aria-live="polite">
+              {results.isSuccess && (
+                <>
+                  <span className="font-semibold text-slate-900">{`${total} freelancer${total === 1 ? '' : 's'}`}</span>
+                  {activeCategory && <span>{` in ${activeCategory.name}`}</span>}
+                  {filters.q && <span>{` matching "${filters.q}"`}</span>}
+                </>
+              )}
+            </p>
+            <div className="flex items-center gap-2">
+              <label htmlFor={sortId} className="whitespace-nowrap text-sm text-slate-600">
+                Sort by
+              </label>
+              <Select
+                id={sortId}
+                value={filters.sort}
+                onChange={(e) => setFilters({ sort: e.target.value as FreelancerSort })}
+                className="w-48"
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
+
+          <section className="mt-6 space-y-6" aria-busy={results.isFetching} aria-label="Results">
+            {slow && <SlowServerNotice />}
+            {results.isPending ? (
+              <FreelancerGridSkeleton />
+            ) : results.isError ? (
+              <ErrorState message="We could not load freelancers." onRetry={() => results.refetch()} />
+            ) : results.data.data.length === 0 ? (
+              <EmptyState
+                icon={<SearchX className="size-10" />}
+                title="No freelancers match your search"
+                description="Try a different keyword or browse all categories."
+                action={
+                  hasFilters && (
+                    <Button variant="secondary" onClick={clearFilters}>
+                      Clear filters
+                    </Button>
+                  )
+                }
+              />
+            ) : (
+              <>
+                <FreelancerGrid
+                  freelancers={results.data.data}
+                  renderAction={can('saved:write') ? (f) => <SaveButton freelancer={f} /> : undefined}
+                />
+                <Pagination page={results.data.meta.page} totalPages={results.data.meta.totalPages} onChange={onPage} />
+              </>
+            )}
+          </section>
+        </div>
+      </Container>
+    </>
   );
 }

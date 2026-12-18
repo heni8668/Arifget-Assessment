@@ -6,6 +6,7 @@ import { roleLink } from '../../auth/homeFor';
 import { closeMobileMenu, toggleMobileMenu } from '../../store/slices/uiSlice';
 import { cn } from '../../utils/cn';
 import { ButtonLink } from '../ui/Button';
+import { Container } from './Container';
 import { UserMenu } from './UserMenu';
 
 interface NavItem {
@@ -31,9 +32,14 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" onClick={close} className="text-lg font-bold tracking-tight text-slate-900">
-          Arifget <span className="text-brand-700">·</span> <span className="font-medium text-slate-500">Demo</span>
+      <Container className="flex h-16 items-center justify-between">
+        <Link to="/" onClick={close} className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900">
+          <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-lg bg-brand-700 text-sm font-bold text-white shadow-sm">
+            A
+          </span>
+          <span>
+            Arifget <span className="text-brand-700">·</span> <span className="font-medium text-slate-500">Demo</span>
+          </span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -66,7 +72,7 @@ export function Navbar() {
         >
           {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
         </button>
-      </div>
+      </Container>
 
       {open && (
         <nav id="mobile-menu" aria-label="Mobile" className="border-t border-slate-200 px-4 py-3 md:hidden">

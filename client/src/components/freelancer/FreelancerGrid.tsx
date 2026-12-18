@@ -25,7 +25,7 @@ export function FreelancerGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="rounded-2xl border border-slate-200 p-5">
+        <li key={i} className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex gap-4">
             <Skeleton className="size-14 rounded-full" />
             <div className="flex-1 space-y-2">

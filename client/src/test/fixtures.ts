@@ -1,15 +1,31 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import type { AuthUser, Category, FreelancerProfile, FreelancerSummary, Paginated } from '../types/api';
 
+type CategoryStats = Pick<Category, 'reviewCount' | 'avgRating' | 'startingRate' | 'topSkills'>;
+const stats = (reviewCount: number, avgRating: number | null, startingRate: number | null, topSkills: string[] = []): CategoryStats => ({
+  reviewCount,
+  avgRating,
+  startingRate,
+  topSkills,
+});
+
 export const categoriesFixture: Category[] = [
-  { id: 1, name: 'Admin Support', slug: 'admin-support', description: 'VA', icon: 'headset', freelancerCount: 1 },
-  { id: 2, name: 'Data & Analytics', slug: 'data', description: 'Data', icon: 'chart-column', freelancerCount: 1 },
-  { id: 3, name: 'Design & Creative', slug: 'design', description: 'Design', icon: 'palette', freelancerCount: 2 },
-  { id: 4, name: 'Development & IT', slug: 'development', description: 'Code', icon: 'code', freelancerCount: 3 },
-  { id: 5, name: 'Sales & Marketing', slug: 'marketing', description: 'Ads', icon: 'megaphone', freelancerCount: 2 },
-  { id: 6, name: 'Translation', slug: 'translation', description: 'Lang', icon: 'languages', freelancerCount: 1 },
-  { id: 7, name: 'Video & Animation', slug: 'video', description: 'Video', icon: 'clapperboard', freelancerCount: 1 },
-  { id: 8, name: 'Writing', slug: 'writing', description: 'Words', icon: 'pen-line', freelancerCount: 1 },
+  { id: 1, name: 'Admin Support', slug: 'admin-support', description: 'VA', icon: 'headset', freelancerCount: 1, ...stats(2, 4.5, 400, ['Email']) },
+  { id: 2, name: 'Data & Analytics', slug: 'data', description: 'Data', icon: 'chart-column', freelancerCount: 1, ...stats(3, 5, 1300, ['SQL']) },
+  { id: 3, name: 'Design & Creative', slug: 'design', description: 'Design', icon: 'palette', freelancerCount: 2, ...stats(5, 4.8, 900, ['Figma']) },
+  {
+    id: 4,
+    name: 'Development & IT',
+    slug: 'development',
+    description: 'Code',
+    icon: 'code',
+    freelancerCount: 3,
+    ...stats(10, 4.8, 1400, ['Node.js', 'PostgreSQL', 'AWS']),
+  },
+  { id: 5, name: 'Sales & Marketing', slug: 'marketing', description: 'Ads', icon: 'megaphone', freelancerCount: 2, ...stats(4, 4.5, 700, ['SEO']) },
+  { id: 6, name: 'Translation', slug: 'translation', description: 'Lang', icon: 'languages', freelancerCount: 1, ...stats(0, null, 500) },
+  { id: 7, name: 'Video & Animation', slug: 'video', description: 'Video', icon: 'clapperboard', freelancerCount: 1, ...stats(2, 4, 1000, ['After Effects']) },
+  { id: 8, name: 'Writing', slug: 'writing', description: 'Words', icon: 'pen-line', freelancerCount: 1, ...stats(4, 5, 600, ['Copywriting']) },
 ];
 
 export function makeFreelancer(overrides: Partial<FreelancerSummary> = {}): FreelancerSummary {

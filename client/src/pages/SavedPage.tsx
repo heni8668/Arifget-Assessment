@@ -5,11 +5,12 @@ import { ButtonLink } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { useSaved } from '../hooks/useSaved';
+import { Container } from '../components/layout/Container';
 
 export default function SavedPage() {
   const saved = useSaved();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <Container className="py-10">
       <h1 className="text-3xl font-bold text-slate-900">Saved freelancers</h1>
       <p className="mt-1 text-slate-600">Your shortlist, ready when you are.</p>
       <div className="mt-8">
@@ -28,6 +29,6 @@ export default function SavedPage() {
           <FreelancerGrid freelancers={saved.data} renderAction={(f) => <SaveButton freelancer={f} />} />
         )}
       </div>
-    </div>
+    </Container>
   );
 }

@@ -4,7 +4,7 @@ import { CategoryCard } from './CategoryCard';
 
 export function CategoryGrid({ categories }: { categories: Category[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {categories.map((c) => (
         <li key={c.id}>
           <CategoryCard category={c} />
@@ -16,10 +16,10 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
 
 export function CategoryGridSkeleton() {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
       {Array.from({ length: 8 }, (_, i) => (
         <li key={i}>
-          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-60 rounded-2xl" />
         </li>
       ))}
     </ul>

@@ -1,5 +1,8 @@
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
+import cors from 'cors';
 import express, { type Express, type Router } from 'express';
+import helmet from 'helmet';
 import type { Knex } from 'knex';
 import { db as defaultDb } from './config/db';
 import { env, isProduction as defaultIsProduction } from './config/env';
@@ -25,9 +28,20 @@ export function createApp(overrides: Partial<AppDeps> = {}): Express {
   };
   const app = express();
 
+  // One proxy hop in front of us (Render / Vercel): trust it for req.ip and req.secure.
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: (origin, callback) => callback(null, !origin || deps.allowedOrigins.includes(origin)),
+      credentials: true,
+    }),
+  );
+  app.use(compression());
   app.use(requestLogger);
-  app.use(express.json());
+  app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
 
   app.use('/api/v1', apiRoutes(deps.db, { allowedOrigins: deps.allowedOrigins }));

@@ -18,6 +18,7 @@ export function apiRoutes(db: Knex, { allowedOrigins }: ApiRouteOptions): Router
   const limiters = createRateLimiters();
   const router = Router();
 
+  router.use(limiters.global);
   router.use(healthRoutes(db));
   router.use('/auth', authRoutes(controllers.auth, { limiters, allowedOrigins }));
   router.use('/categories', categoryRoutes(controllers.category));

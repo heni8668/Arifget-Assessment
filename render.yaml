@@ -1,0 +1,33 @@
+# Render Blueprint: the API (Docker) and its Postgres database.
+# Render > New > Blueprint > pick this repo. Afterwards set CORS_ORIGINS to your Vercel URL.
+services:
+  - type: web
+    name: arifget-api
+    runtime: docker
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: arifget-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false # e.g. https://arifget-demo.vercel.app
+
+databases:
+  - name: arifget-db
+    plan: free
+    region: frankfurt
+    databaseName: arifget
+    user: arifget

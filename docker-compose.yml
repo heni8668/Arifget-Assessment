@@ -1,3 +1,4 @@
+# Full stack locally: docker compose up --build  ->  http://localhost:8080 (override with CLIENT_PORT)
 services:
   postgres:
     image: postgres:16-alpine
@@ -6,7 +7,7 @@ services:
       POSTGRES_PASSWORD: arifget
       POSTGRES_DB: arifget
     ports:
-      - "5433:5432"
+      - "5433:5432" # host port 5433 avoids clashing with a locally installed Postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -15,6 +16,30 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  server:
+    build: ./server
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://arifget:arifget@postgres:5432/arifget
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-me-0123456789abcdef}
+      CORS_ORIGINS: http://localhost:${CLIENT_PORT:-8080}
+      COOKIE_SECURE: "false" # plain http on localhost
+      LOG_LEVEL: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+
+  client:
+    build: ./client
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "${CLIENT_PORT:-8080}:80"
 
 volumes:
   pgdata:

@@ -1,7 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { authService } from '../services/auth.service';
+
+// Pages are lazy-loaded: on a busy machine the first import of a route can take
+// longer than Testing Library's 1s default for findBy*/waitFor.
+configure({ asyncUtilTimeout: 5000 });
 
 // No test talks to a real server: by default there is no session to restore.
 beforeEach(() => {

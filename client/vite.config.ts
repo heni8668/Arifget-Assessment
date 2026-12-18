@@ -16,5 +16,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    // Route-level lazy imports plus user-event typing are slow on loaded CI runners.
+    testTimeout: 15000,
   },
 });

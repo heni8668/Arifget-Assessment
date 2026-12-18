@@ -1,7 +1,9 @@
 import { SearchX } from 'lucide-react';
 import { useCallback, useId } from 'react';
 import { CategoryChips } from '../components/category/CategoryChips';
+import { useAuth } from '../auth/useAuth';
 import { FreelancerGrid, FreelancerGridSkeleton } from '../components/freelancer/FreelancerGrid';
+import { SaveButton } from '../components/freelancer/SaveButton';
 import { SearchBar } from '../components/search/SearchBar';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -18,6 +20,7 @@ import { PAGE_SIZE, SORT_OPTIONS } from '../utils/constants';
 
 export default function FreelancersPage() {
   const sortId = useId();
+  const { can } = useAuth();
   const { filters, setFilters, clearFilters } = useSearchFilters();
   const categories = useCategories();
   const results = useFreelancers({ ...filters, limit: PAGE_SIZE });
@@ -89,7 +92,10 @@ export default function FreelancersPage() {
           />
         ) : (
           <>
-            <FreelancerGrid freelancers={results.data.data} />
+            <FreelancerGrid
+              freelancers={results.data.data}
+              renderAction={can('saved:write') ? (f) => <SaveButton freelancer={f} /> : undefined}
+            />
             <Pagination page={results.data.meta.page} totalPages={results.data.meta.totalPages} onChange={onPage} />
           </>
         )}

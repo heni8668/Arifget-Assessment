@@ -1,9 +1,12 @@
 import { ArrowLeft, Calendar, Clock, Languages, UserX } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { useAppDispatch } from '../app/store';
+import { useAuth } from '../auth/useAuth';
 import { ContactModal } from '../components/freelancer/ContactModal';
 import { ProfileHeader } from '../components/freelancer/ProfileHeader';
+import { ReviewForm } from '../components/freelancer/ReviewForm';
 import { ReviewList } from '../components/freelancer/ReviewList';
+import { SaveButton } from '../components/freelancer/SaveButton';
 import { ServiceList } from '../components/freelancer/ServiceList';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -21,6 +24,7 @@ import { formatCurrency, formatDate } from '../utils/format';
 export default function FreelancerProfilePage() {
   const { slug = '' } = useParams();
   const dispatch = useAppDispatch();
+  const { can, user } = useAuth();
   const query = useFreelancer(slug);
   const slow = useSlowLoading(query.isPending);
 
@@ -62,7 +66,12 @@ export default function FreelancerProfilePage() {
       <Card className="mt-4 p-6 sm:p-8">
         <ProfileHeader
           profile={profile}
-          actions={<Button onClick={() => dispatch(openModal('contact'))}>Contact</Button>}
+          actions={
+            <>
+              {can('saved:write') && <SaveButton freelancer={profile} withLabel />}
+              <Button onClick={() => dispatch(openModal('contact'))}>Contact</Button>
+            </>
+          }
         />
       </Card>
 
@@ -103,6 +112,11 @@ export default function FreelancerProfilePage() {
               <h2 id="reviews-heading" className="mb-4 text-lg font-semibold text-slate-900">
                 Reviews ({profile.reviewCount})
               </h2>
+              {can('review:create') && !profile.reviews.some((r) => r.reviewer.id === user?.id) && (
+                <div className="mb-6">
+                  <ReviewForm slug={profile.slug} />
+                </div>
+              )}
               <ReviewList reviews={profile.reviews} />
             </section>
           </Card>

@@ -1,7 +1,9 @@
 import { ArrowRight, BadgeCheck, Search, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { CategoryGrid, CategoryGridSkeleton } from '../components/category/CategoryGrid';
+import { useAuth } from '../auth/useAuth';
 import { FreelancerGrid, FreelancerGridSkeleton } from '../components/freelancer/FreelancerGrid';
+import { SaveButton } from '../components/freelancer/SaveButton';
 import { SearchBar } from '../components/search/SearchBar';
 import { ButtonLink } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/ErrorState';
@@ -18,6 +20,7 @@ const popular = ['React', 'Logo design', 'Translation', 'Flutter', 'SEO'];
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const categories = useCategories();
   const featured = useFreelancers({ sort: 'rating', limit: 6 });
 
@@ -83,7 +86,10 @@ export default function HomePage() {
             ) : featured.isError ? (
               <ErrorState message="We could not load freelancers." onRetry={() => featured.refetch()} />
             ) : (
-              <FreelancerGrid freelancers={featured.data.data} />
+              <FreelancerGrid
+                freelancers={featured.data.data}
+                renderAction={can('saved:write') ? (f) => <SaveButton freelancer={f} /> : undefined}
+              />
             )}
           </div>
         </div>

@@ -28,7 +28,7 @@ export function createFreelancerService({ freelancerRepo }: { freelancerRepo: Fr
       if (!record) throw ApiError.notFound('Freelancer');
       const canSeeHidden = viewer?.role === 'admin' || viewer?.id === record.userId;
       if (record.isHidden && !canSeeHidden) throw ApiError.notFound('Freelancer');
-      const { userId: _userId, ...profile } = record;
+      const { userId, ...profile } = record;
       return profile;
     },
   };

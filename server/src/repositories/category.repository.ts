@@ -3,6 +3,10 @@ import type { CategoryDTO } from '../types/dto';
 
 export function createCategoryRepository(db: Knex) {
   return {
+    async exists(id: number): Promise<boolean> {
+      return Boolean(await db('categories').where({ id }).first('id'));
+    },
+
     async findAllWithCounts(): Promise<CategoryDTO[]> {
       const rows = await db('categories as c')
         .leftJoin('freelancers as f', function joinVisible() {

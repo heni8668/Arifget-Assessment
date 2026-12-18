@@ -1,14 +1,23 @@
 import { Router } from 'express';
 import type { Knex } from 'knex';
 import { buildContainer } from '../container';
+import { createRateLimiters } from '../middleware/rateLimiters';
+import { authRoutes } from './auth.routes';
 import { categoryRoutes } from './category.routes';
 import { freelancerRoutes } from './freelancer.routes';
 import { healthRoutes } from './health.routes';
 
-export function apiRoutes(db: Knex): Router {
+export interface ApiRouteOptions {
+  allowedOrigins: readonly string[];
+}
+
+export function apiRoutes(db: Knex, { allowedOrigins }: ApiRouteOptions): Router {
   const { controllers } = buildContainer(db);
+  const limiters = createRateLimiters();
   const router = Router();
+
   router.use(healthRoutes(db));
+  router.use('/auth', authRoutes(controllers.auth, { limiters, allowedOrigins }));
   router.use('/categories', categoryRoutes(controllers.category));
   router.use('/freelancers', freelancerRoutes(controllers.freelancer));
   return router;

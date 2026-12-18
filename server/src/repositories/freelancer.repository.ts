@@ -96,6 +96,42 @@ export function createFreelancerRepository(db: Knex) {
   }
 
   return {
+    async slugsLike(base: string): Promise<string[]> {
+      const rows = await db('freelancers')
+        .where('slug', base)
+        .orWhere('slug', 'like', `${base}-%`)
+        .pluck('slug');
+      return rows;
+    },
+
+    async createProfile(input: {
+      userId: string;
+      slug: string;
+      title: string;
+      categoryId: number;
+      avatarUrl: string;
+      location: string;
+      hourlyRate: number;
+    }): Promise<{ id: string; slug: string }> {
+      const [row] = await db('freelancers')
+        .insert({
+          user_id: input.userId,
+          slug: input.slug,
+          title: input.title,
+          category_id: input.categoryId,
+          avatar_url: input.avatarUrl,
+          location: input.location,
+          hourly_rate: input.hourlyRate,
+        })
+        .returning(['id', 'slug']);
+      return row;
+    },
+
+    async findSlugByUserId(userId: string): Promise<string | null> {
+      const row = await db('freelancers').where({ user_id: userId }).first('slug');
+      return row?.slug ?? null;
+    },
+
     async search(p: SearchParams): Promise<{ rows: FreelancerSummaryDTO[]; total: number }> {
       const countQuery = applyFilters(
         db('freelancers as f').join('categories as c', 'c.id', 'f.category_id'),

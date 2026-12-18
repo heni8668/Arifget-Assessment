@@ -1,3 +1,4 @@
+import { AxiosError, AxiosHeaders } from 'axios';
 import type { Category, FreelancerProfile, FreelancerSummary, Paginated } from '../types/api';
 
 export const categoriesFixture: Category[] = [
@@ -59,4 +60,15 @@ export function makeProfile(overrides: Partial<FreelancerProfile> = {}): Freelan
     ],
     ...overrides,
   };
+}
+
+/** An axios-shaped error carrying the API's error envelope, as services would throw it. */
+export function apiError(status: number, code: string, message = code, details?: Record<string, string[]>) {
+  return new AxiosError(message, String(status), undefined, undefined, {
+    status,
+    statusText: code,
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+    data: { error: { code, message, ...(details ? { details } : {}) } },
+  });
 }

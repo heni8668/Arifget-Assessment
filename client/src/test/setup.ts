@@ -1,6 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
+import { authService } from '../services/auth.service';
+
+// No test talks to a real server: by default there is no session to restore.
+beforeEach(() => {
+  vi.spyOn(authService, 'refresh').mockRejectedValue(new Error('no session'));
+});
 
 afterEach(() => cleanup());
 

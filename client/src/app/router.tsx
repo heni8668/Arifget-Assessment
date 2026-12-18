@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { GuestOnly } from '../auth/GuestOnly';
 import { MainLayout } from '../components/layout/MainLayout';
 import { PageSpinner } from '../components/ui/Spinner';
 
@@ -7,6 +8,9 @@ import { PageSpinner } from '../components/ui/Spinner';
 const HomePage = lazy(() => import('../pages/HomePage'));
 const FreelancersPage = lazy(() => import('../pages/FreelancersPage'));
 const FreelancerProfilePage = lazy(() => import('../pages/FreelancerProfilePage'));
+const LoginPage = lazy(() => import('../pages/LoginPage'));
+const RegisterPage = lazy(() => import('../pages/RegisterPage'));
+const ForbiddenPage = lazy(() => import('../pages/ForbiddenPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const page = (element: ReactNode) => <Suspense fallback={<PageSpinner />}>{element}</Suspense>;
@@ -18,6 +22,9 @@ export const routes: RouteObject[] = [
       { index: true, element: page(<HomePage />) },
       { path: 'freelancers', element: page(<FreelancersPage />) },
       { path: 'freelancers/:slug', element: page(<FreelancerProfilePage />) },
+      { path: 'login', element: page(<GuestOnly><LoginPage /></GuestOnly>) },
+      { path: 'register', element: page(<GuestOnly><RegisterPage /></GuestOnly>) },
+      { path: '403', element: page(<ForbiddenPage />) },
       { path: '*', element: page(<NotFoundPage />) },
     ],
   },

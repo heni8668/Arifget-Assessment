@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders } from 'axios';
-import type { Category, FreelancerProfile, FreelancerSummary, Paginated } from '../types/api';
+import type { AuthUser, Category, FreelancerProfile, FreelancerSummary, Paginated } from '../types/api';
 
 export const categoriesFixture: Category[] = [
   { id: 1, name: 'Admin Support', slug: 'admin-support', description: 'VA', icon: 'headset', freelancerCount: 1 },
@@ -72,3 +72,27 @@ export function apiError(status: number, code: string, message = code, details?:
     data: { error: { code, message, ...(details ? { details } : {}) } },
   });
 }
+
+export function makeUser(role: AuthUser['role'], overrides: Partial<AuthUser> = {}): AuthUser {
+  const permissions = {
+    client: ['saved:read', 'saved:write', 'review:create'],
+    freelancer: ['profile:update:own', 'service:manage:own'],
+    admin: ['category:manage', 'freelancer:moderate', 'review:delete'],
+  }[role] as AuthUser['permissions'];
+  return {
+    id: `${role}-1`,
+    email: `${role}@demo.example.com`,
+    fullName: { client: 'Hana Desta', freelancer: 'Abebe Kebede', admin: 'Demo Admin' }[role],
+    role,
+    permissions,
+    freelancerSlug: role === 'freelancer' ? 'abebe-kebede' : null,
+    ...overrides,
+  };
+}
+
+/** Preloaded Redux state for a signed-in user. */
+export const signedInAs = (role: AuthUser['role']) => ({
+  auth: { user: makeUser(role), accessToken: 'test-token', status: 'authenticated' as const },
+});
+
+export const guestState = { auth: { user: null, accessToken: null, status: 'guest' as const } };

@@ -1,9 +1,12 @@
-import { Menu, X } from 'lucide-react';
-import { Link, NavLink } from 'react-router';
+import { LogOut, Menu, X } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { useAuth } from '../../auth/useAuth';
 import { useAppDispatch, useAppSelector } from '../../app/store';
+import { roleLink } from '../../auth/homeFor';
 import { closeMobileMenu, toggleMobileMenu } from '../../store/slices/uiSlice';
 import { cn } from '../../utils/cn';
 import { ButtonLink } from '../ui/Button';
+import { UserMenu } from './UserMenu';
 
 interface NavItem {
   to: string;
@@ -21,7 +24,10 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navbar() {
   const dispatch = useAppDispatch();
   const open = useAppSelector((s) => s.ui.mobileMenuOpen);
+  const { user, status } = useAppSelector((s) => s.auth);
   const close = () => dispatch(closeMobileMenu());
+  const links = user ? [...publicLinks, roleLink(user)] : publicLinks;
+  const isGuest = status === 'guest';
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -31,18 +37,23 @@ export function Navbar() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {publicLinks.map((l) => (
+          {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass}>
               {l.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <ButtonLink to="/login" variant="ghost">
-            Log in
-          </ButtonLink>
-          <ButtonLink to="/register">Join</ButtonLink>
+        <div className="hidden min-w-32 items-center justify-end gap-2 md:flex">
+          {user && <UserMenu user={user} />}
+          {isGuest && (
+            <>
+              <ButtonLink to="/login" variant="ghost">
+                Log in
+              </ButtonLink>
+              <ButtonLink to="/register">Join</ButtonLink>
+            </>
+          )}
         </div>
 
         <button
@@ -60,22 +71,43 @@ export function Navbar() {
       {open && (
         <nav id="mobile-menu" aria-label="Mobile" className="border-t border-slate-200 px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">
-            {publicLinks.map((l) => (
+            {links.map((l) => (
               <NavLink key={l.to} to={l.to} className={linkClass} onClick={close}>
                 {l.label}
               </NavLink>
             ))}
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <ButtonLink to="/login" variant="secondary" onClick={close}>
-                Log in
-              </ButtonLink>
-              <ButtonLink to="/register" onClick={close}>
-                Join
-              </ButtonLink>
-            </div>
+            {user && <MobileLogout onDone={close} />}
+            {isGuest && (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <ButtonLink to="/login" variant="secondary" onClick={close}>
+                  Log in
+                </ButtonLink>
+                <ButtonLink to="/register" onClick={close}>
+                  Join
+                </ButtonLink>
+              </div>
+            )}
           </div>
         </nav>
       )}
     </header>
+  );
+}
+
+function MobileLogout({ onDone }: { onDone: () => void }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      className="mt-2 flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50"
+      onClick={async () => {
+        onDone();
+        await logout();
+        navigate('/');
+      }}
+    >
+      <LogOut className="size-4" aria-hidden="true" /> Log out
+    </button>
   );
 }
